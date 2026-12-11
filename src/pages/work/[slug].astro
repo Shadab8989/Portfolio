@@ -1,0 +1,106 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { profile } from '../../data/site';
+import FlowAnim from '../../components/FlowAnim.astro';
+import Artefact from '../../components/Artefact.astro';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, prev: all[i - 1], next: all[i + 1] } }));
+}
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={`${d.title}, case study by Shadab Ahmed Khan`} description={d.summary} progress type="article">
+  <article class="container doc">
+    <a class="link back" href="/#work">All work</a>
+    <header class="doc__head">
+      <h1>{d.title}</h1>
+      <p class="doc__outcome">{d.outcome}</p>
+      <dl class="doc__meta">
+        <div><dt>My part</dt><dd>{d.role}</dd></div>
+        <div><dt>When</dt><dd class="instrument">{d.when}</dd></div>
+        {d.usedBy && <div><dt>Used by</dt><dd>{d.usedBy}</dd></div>}
+        {d.constraint && <div><dt>Hard part</dt><dd>{d.constraint}</dd></div>}
+      </dl>
+      {d.plain && <div class="doc__plain"><p class="doc__plain-h">In short</p><p>{d.plain}</p></div>}
+      {d.tldr ? (
+        <ul class="doc__tldr" aria-label="Summary">{d.tldr.map(([k, v]) => <li><b>{k}</b><span>{v}</span></li>)}</ul>
+      ) : <p class="lead">{d.summary}</p>}
+      <ul class="doc__stack" aria-label="Stack">{d.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+      {d.link && <p><a class="link" href={d.link}>Open it on Google Play</a></p>}
+    </header>
+
+    {toc.length > 1 && (
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+
+    <dl class="figures">
+      {d.metrics.map((m) => <div><dt>{m.label}</dt><dd class="reading">{m.value}</dd></div>)}
+    </dl>
+
+    {(d.diagram || d.flow) && (
+      <figure class="flow">
+        <FlowAnim steps={(d.diagram ?? d.flow)!} size="full" label={`Diagram: ${(d.diagram ?? d.flow)!.join(', then ')}`} />
+        <figcaption>How it flows, step by step.</figcaption>
+      </figure>
+    )}
+
+    {d.context && (
+      <figure class="ctx" aria-label={`What it connects to. In: ${d.context.in.join('; ')}. Parts: ${d.context.parts.join('; ')}. Talks to: ${d.context.out.join('; ')}.`}>
+        <div class="ctx__col" aria-hidden="true"><p class="ctx__h">In</p>{d.context.in.map((x) => <p class="ctx__box">{x}</p>)}</div>
+        <div class="ctx__arrow" aria-hidden="true"></div>
+        <div class="ctx__col ctx__col--sys" aria-hidden="true"><p class="ctx__h">{d.short}</p><ul>{d.context.parts.map((x) => <li>{x}</li>)}</ul></div>
+        <div class="ctx__arrow" aria-hidden="true"></div>
+        <div class="ctx__col" aria-hidden="true"><p class="ctx__h">Talks to</p>{d.context.out.map((x) => <p class="ctx__box">{x}</p>)}</div>
+        <figcaption>What it connects to.</figcaption>
+      </figure>
+    )}
+
+    <Artefact id={entry.id} />
+
+    <div class="prose"><Content /></div>
+
+    <section class="doc__cta" aria-label="Contact">
+      <p>Hiring for backend or AI-integration work?</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={`mailto:${profile.email}`}>Email me</a>
+        <a class="btn" href={profile.resume}>Resume, PDF</a>
+      </div>
+    </section>
+
+    <nav class="doc__nav" aria-label="More case studies">
+      {prev ? <a class="link" href={`/work/${prev.id}/`}>Previous: {prev.data.short}</a> : <span />}
+      {next ? <a class="link" href={`/work/${next.id}/`}>Next: {next.data.short}</a> : <a class="link" href="/#contact">Get in touch</a>}
+    </nav>
+  </article>
+</Base>
+
+<script>
+  // Phones: fold "Known limits" behind its first line (open everywhere else, and without JS).
+  const lim = document.getElementById('known-limits');
+  if (lim && matchMedia('(max-width: 40rem)').matches) {
+    const rest: Element[] = [];
+    for (let e = lim.nextElementSibling; e && e.tagName !== 'H2'; e = e.nextElementSibling) rest.push(e);
+    const first = rest[0]?.tagName === 'P' ? rest.shift()! : null;
+    const det = document.createElement('details'); det.className = 'limits';
+    const sum = document.createElement('summary'); sum.textContent = (first?.textContent ?? '') + ' Show all.';
+    det.append(sum, ...rest); lim.after(det); first?.remove();
+  }
+  // Table of contents: mark the section being read.
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [a.hash.slice(1), a]));
+  if (links.size) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((a) => a.removeAttribute('aria-current'));
+      links.get(e.target.id)?.setAttribute('aria-current', 'true');
+    }), { rootMargin: '0px 0px -70% 0px' });
+    links.forEach((_, id) => { const h = document.getElementById(id); if (h) io.observe(h); });
+  }
+</script>

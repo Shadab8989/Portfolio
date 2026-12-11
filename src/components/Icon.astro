@@ -1,0 +1,11 @@
+---
+// Brand mark from Simple Icons, inline, currentColor. No icon (not in Simple Icons, or no slug): a plain neutral
+// mark, so every row of skills lines up the same way.
+import * as icons from 'simple-icons';
+const { slug } = Astro.props as { slug?: string };
+const key = slug ? 'si' + slug[0].toUpperCase() + slug.slice(1) : '';
+const icon = key ? (icons as Record<string, { path: string; title: string } | undefined>)[key] : undefined;
+---
+{icon ? (
+  <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d={icon.path} fill="currentColor" /></svg>
+) : <span class="icon icon--none" aria-hidden="true"></span>}

@@ -1,0 +1,32 @@
+---
+// A project's own flow: steps in a row, a packet travelling under them, each step lighting as it passes.
+// CSS transform/opacity only; still (all steps visible) under reduced motion. One pass per trigger, under 5 s.
+// Case pages: plays when it scrolls into view. Home cards: one motion at a time, so a card's flow plays on hover or
+// focus, or on touch screens when the card reaches the middle of the screen.
+interface Props { steps: string[]; size?: 'mini' | 'full'; label?: string }
+const { steps, size = 'mini', label } = Astro.props;
+const n = steps.length;
+const T = Math.min(4.5, n * 0.8); // seconds per pass; the last step's glow ends by ~4.7 s
+---
+<div class={`flowx flowx--${size}`} data-flow style={`--n:${n};--T:${T}s`} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <ol class="flowx__steps">
+    {steps.map((s, i) => <li class={i === n - 1 ? 'is-end' : ''} style={`--i:${i}`}><span>{s}</span></li>)}
+  </ol>
+  <div class="flowx__track"><span class="flowx__pk keep-motion"></span></div>
+</div>
+<script>
+  const run = (es: IntersectionObserverEntry[]) => es.forEach((e) => e.target.classList.toggle('is-running', e.isIntersecting));
+  const seen = new IntersectionObserver(run, { rootMargin: '0px 0px -10% 0px' });
+  // Cards: a trigger starts one pass, and the pass always finishes (no snap-off when the pointer leaves).
+  const start = (es: IntersectionObserverEntry[]) => es.forEach((e) => e.isIntersecting && e.target.classList.add('is-running'));
+  const centre = new IntersectionObserver(start, { rootMargin: '-40% 0px -40% 0px' });
+  const hover = matchMedia('(hover: hover)').matches;
+  document.querySelectorAll<HTMLElement>('[data-flow]').forEach((el) => {
+    const card = el.closest<HTMLElement>('.card');
+    if (!card) return seen.observe(el);
+    el.addEventListener('animationend', () => { if (!el.getAnimations({ subtree: true }).length) el.classList.remove('is-running'); });
+    if (!hover) return centre.observe(el);
+    const on = () => el.classList.add('is-running');
+    card.addEventListener('pointerenter', on); card.addEventListener('focusin', on);
+  });
+</script>

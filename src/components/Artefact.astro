@@ -1,0 +1,61 @@
+---
+// "What it makes": one small mock of a system's real output, drawn in HTML. Values are made up and labelled so.
+// Shapes follow the case studies: delisting sends a run summary, finance holds a mismatch, the CRM offers a draft
+// an agent sends, the customs reader flags a missing field. No screenshots of company systems.
+interface Props { id: string }
+const { id } = Astro.props;
+---
+{id === 'delisting-automation' && (
+  <figure class="art">
+    <div class="art__card">
+      <p class="art__meta">Run summary email, India</p>
+      <dl class="art__stats">
+        <div><dt>Flagged</dt><dd class="reading">12</dd></div>
+        <div><dt>Kept: another supplier sells it</dt><dd class="reading ok">3</dd></div>
+        <div><dt>Deleted</dt><dd class="reading">9</dd></div>
+        <div><dt>Retry next run</dt><dd class="reading">0</dd></div>
+      </dl>
+      <p class="art__file">delisting_summary.csv</p>
+    </div>
+    <figcaption>What it makes: one summary per run. Example, not real data.</figcaption>
+  </figure>
+)}
+{id === 'zoho-finance-pipeline' && (
+  <figure class="art">
+    <div class="art__card">
+      <p class="art__meta">Card charge &gt; purchase &gt; Zoho Books</p>
+      <ul class="art__rows">
+        <li><span>$42.10, card ending 1234</span><span>Order ending 5512, bill $42.10</span><b class="ok">Recorded</b></li>
+        <li><span>$18.00, card ending 1234</span><span>Order ending 8830, bill $19.50</span><b class="held">Held: amounts differ</b></li>
+      </ul>
+    </div>
+    <figcaption>What it makes: a recorded payment, or a held one for finance. Example, not real data.</figcaption>
+  </figure>
+)}
+{id === 'crm-ai' && (
+  <figure class="art">
+    <div class="art__card">
+      <p class="art__meta">Order ending 4471, Walmart. Reply due in 3 h</p>
+      <p class="art__msg">“Where is my order? It was due yesterday.”</p>
+      <div class="art__draft">
+        <p class="art__label">AI draft</p>
+        <p>Sorry for the wait. Your order shipped yesterday and should arrive in 2 days. Here is the tracking link.</p>
+      </div>
+      <p class="art__acts"><span>Edit</span><span class="is-main">Send</span></p>
+    </div>
+    <figcaption>What it makes: a draft an agent edits and sends. Example, not real data.</figcaption>
+  </figure>
+)}
+{id === 'document-pipelines' && (
+  <figure class="art">
+    <div class="art__card">
+      <p class="art__meta">Bill of Entry, scanned, read by OCR</p>
+      <ul class="art__rows art__rows--fields">
+        <li><span>Waybill</span><span>7741 0098</span><b class="ok">Read</b></li>
+        <li><span>Value</span><span>$1,240.00, matches the invoice</span><b class="ok">Checked</b></li>
+        <li><span>Duty payment date</span><span>Missing</span><b class="held">Flagged to the team that owns it</b></li>
+      </ul>
+    </div>
+    <figcaption>What it makes: clean fields, and a clear flag for what is missing. Example, not real data.</figcaption>
+  </figure>
+)}

@@ -1,0 +1,157 @@
+---
+// Signature: four of Shadab's pipelines as plain SVG, one lane running at a time (the lane buttons pick which;
+// buttons, not hover, so keyboard users get every lane and the mouse can't switch lanes by passing over them).
+// "Send a bad record" sends one item that fails the lane's check and stops there, as the real systems do.
+// When the diagram first comes into view, packets start to flow (CSS transform/opacity only, no WebGL, no
+// per-frame JS). Each stage pulses exactly when a packet passes (timing computed below).
+// Below 75rem the HTML list shows instead; hidden on phones. Paused until booted and seen, off-screen, by the
+// Pause button, and under reduced motion (the bad-record button then jumps straight to its end state).
+const LANES = [
+  { name: 'Support CRM', key: 'CRM', count: '~4M emails', href: '/work/crm-ai/', stages: ['Inbox', 'Filter', 'Thread', 'AI draft', 'Sent'], holdAt: 3, badAt: 3,
+    say: 'Bad record: the AI draft is held. A person reads it before anything is sent.' },
+  { name: 'Delisting', key: 'Delisting', count: '71+ accounts', href: '/work/delisting-automation/', stages: ['Dead product', 'Safety check', 'Deactivate', 'Delete', 'Done'], holdAt: -1, badAt: 1,
+    say: 'Bad record: another supplier still sells it, so the safety check keeps it listed.' },
+  { name: 'Documents', key: 'Documents', count: '~15K documents', href: '/work/document-pipelines/', stages: ['Email', 'Read scan', 'Check', 'Store', 'Export'], holdAt: 2, badAt: 2,
+    say: 'Bad record: the value check fails. It is held back and nothing is invoiced.' },
+  { name: 'Finance', key: 'Finance', count: '~100K matched', href: '/work/zoho-finance-pipeline/', stages: ['Statement', 'Match', 'Bill', 'Record', 'Audited'], holdAt: 1, badAt: 1,
+    say: 'Bad record: the amounts differ. It is held for a person and nothing is recorded.' },
+];
+const ACTIVE = 3; // Finance runs first: its rule is the headline (when unsure, record nothing)
+const LANE_Y = [62, 150, 238, 326], NODE_X = [250, 480, 710, 940, 1150], X0 = 170, RUN = 1010, SPEED = 101, DROP = 34;
+const PERIOD = 2.5, LANE_SHIFT = 0.8; // four packets per lane, one every 2.5 s
+const T = RUN / SPEED + 2.8; // held packets: 0.4 s down, 2 s wait, 0.4 s up
+const pct = (n: number) => +(n * 100).toFixed(2);
+const mod = (a: number, m: number) => ((a % m) + m) % m;
+const holdCss = [...new Set(LANES.filter((l) => l.holdAt >= 0).map((l) => NODE_X[l.holdAt]))].map((xh) => {
+  const dx = xh - X0, t1 = dx / SPEED, p1 = pct(t1 / T), p2 = pct((t1 + 0.4) / T), p3 = pct((t1 + 2.4) / T), p4 = pct((t1 + 2.8) / T);
+  const q = pct((t1 + 2.8 + (NODE_X[4] - xh) / SPEED) / T);
+  return `@keyframes pl-hold-${xh}{0%{transform:translate(0,0);opacity:0}2%{opacity:1}${p1}%{transform:translate(${dx}px,0)}${p2}%,${p3}%{transform:translate(${dx}px,${DROP}px)}${p4}%{transform:translate(${dx}px,0)}97%{opacity:1}100%{transform:translate(${RUN}px,0);opacity:0}}`
+    + `@keyframes pl-hold-${xh}-a{0%,${pct(t1 / T - 0.004)}%,${pct((t1 + 2.8) / T + 0.006)}%,100%{opacity:0}${p1}%,${p4}%{opacity:1}}`
+    + `@keyframes pl-hold-${xh}-c{0%,${pct(t1 / T - 0.004)}%{opacity:1}${p1}%,${p4}%{opacity:0}${pct((t1 + 2.8) / T + 0.006)}%,${q}%{opacity:1}${pct(+q / 100 + 0.012)}%,100%{opacity:0}}`
+    + `@keyframes pl-hold-${xh}-o{0%,${q}%{opacity:0}${pct(+q / 100 + 0.012)}%,100%{opacity:1}}`
+    + `.pk--h${xh}{animation-name:pl-hold-${xh};animation-duration:${T}s}.pk--h${xh}>.a{animation-name:pl-hold-${xh}-a;animation-duration:${T}s}`
+    + `.pk--h${xh}>.c{animation-name:pl-hold-${xh}-c;animation-duration:${T}s}.pk--h${xh}>.o{animation-name:pl-hold-${xh}-o;animation-duration:${T}s}`;
+}).join('');
+const packets = LANES.flatMap((lane, li) => [
+  ...[0, 1, 2, 3].map((k) => ({ li, hold: 0, d: -(k * PERIOD + li * LANE_SHIFT) })),
+  ...(lane.holdAt >= 0 ? [{ li, hold: NODE_X[lane.holdAt], d: -(li * 3.1 + 1) }] : []),
+]);
+// A stage pulses when a normal packet reaches it: t = (x - X0) / SPEED - li * LANE_SHIFT (mod PERIOD).
+// The bad record: 200 px/s to the failing check, then 0.4 s onto the pad (or a stop, where nothing is held).
+const BAD_SPEED = 200, BAD_DROP = 0.4;
+const badTimes = (lane: (typeof LANES)[number]) => { const go = (NODE_X[lane.badAt] - X0) / BAD_SPEED; return { go: +go.toFixed(2), dur: +(go + BAD_DROP).toFixed(2) }; };
+const ringDelay = (li: number, si: number) => +(mod((NODE_X[si] - X0) / SPEED - li * LANE_SHIFT, PERIOD) - PERIOD).toFixed(3);
+---
+<figure class="pipeline" data-loop aria-label="Diagram: four kinds of work I automated, a support CRM, delisting, documents and finance, each moving data through five stages; when a check needs judgement, an item is held for a person">
+  <div class="pipeline__stage">
+    <ol class="pipeline__static">
+      {LANES.map((lane) => (
+        <li><a class="link pipeline__lane" href={lane.href}><b>{lane.name}</b> <span>{lane.count}</span></a><ol>{lane.stages.map((s) => <li>{s}</li>)}</ol></li>
+      ))}
+    </ol>
+    <svg class="pl" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMid meet">
+      {LANES.map((lane, li) => {
+        const y = LANE_Y[li], xh = lane.holdAt >= 0 ? NODE_X[lane.holdAt] : 0, bt = badTimes(lane);
+        return (
+          <g class={li === ACTIVE ? 'pl__lanegrp is-active' : 'pl__lanegrp'} data-say={lane.say} style={`--lane:${li}`}>
+            <a class="pl__link" href={lane.href} aria-label={`${lane.name}, ${lane.count}: ${lane.stages.join(', ')}`}><text class="pl__lane" x="16" y={y + 2}>{lane.name}</text><text class="pl__count" x="16" y={y + 23}>{lane.count}</text></a>
+            <g class="pl__deco" aria-hidden="true">
+            <line class="pl__rail" x1={X0} y1={y} x2={X0 + RUN + 20} y2={y} />
+            {xh > 0 && <line class="pl__spur" x1={xh} y1={y + 13} x2={xh} y2={y + DROP - 12} />}
+            {xh > 0 && <rect class="pl__pad" x={xh - 12} y={y + DROP - 12} width="24" height="24" rx="4" />}
+            {lane.stages.map((s, si) => (
+              <g class="pl__stagegroup" style={`--s:${si}`}>
+                <rect class={si === 4 ? 'pl__ring pl__ring--end keep-motion' : 'pl__ring keep-motion'} x={NODE_X[si] - 13} y={y - 13} width="26" height="26" rx="5" style={`--rd:${ringDelay(li, si)}s`} />
+                <rect class={si === 4 ? 'pl__node pl__node--end' : 'pl__node'} x={NODE_X[si] - 13} y={y - 13} width="26" height="26" rx="5" />
+                <text class={si === 4 ? 'pl__stage pl__stage--end' : 'pl__stage'} x={NODE_X[si]} y={y - 22} text-anchor="middle">{s}</text>
+              </g>
+            ))}
+            {packets.filter((p) => p.li === li).map((p) => (
+              <g class={`pk keep-motion${p.hold ? ` pk--h${p.hold}` : ''}`} style={`--d:${p.d}s`}>
+                <rect class="c keep-motion" x={X0 - 7} y={y - 7} width="14" height="14" rx="3" />
+                {p.hold > 0 && <rect class="a keep-motion" x={X0 - 7} y={y - 7} width="14" height="14" rx="3" />}
+                <rect class="o keep-motion" x={X0 - 7} y={y - 7} width="14" height="14" rx="3" />
+              </g>
+            ))}
+            {/* SMIL, not CSS: a CSS animation that starts after load stops Chrome repainting this SVG. */}
+            <g class="pk-bad">
+              <rect class="c" x={X0 - 7} y={y - 7} width="14" height="14" rx="3">
+                <set attributeName="opacity" to="1" begin={`bad${li}.begin`} fill="freeze" />
+                <set attributeName="opacity" to="0" begin={`bad${li}.begin+${bt.go}s`} fill="freeze" />
+              </rect>
+              <rect class="a" x={X0 - 7} y={y - 7} width="14" height="14" rx="3" opacity="0">
+                <set attributeName="opacity" to="0" begin={`bad${li}.begin`} fill="freeze" />
+                <set attributeName="opacity" to="1" begin={`bad${li}.begin+${bt.go}s`} fill="freeze" />
+              </rect>
+              <animateTransform id={`bad${li}`} attributeName="transform" type="translate" values={`0 0;${NODE_X[lane.badAt] - X0} 0;${NODE_X[lane.badAt] - X0} ${lane.holdAt === lane.badAt ? DROP : 0}`} keyTimes={`0;${(bt.go / bt.dur).toFixed(3)};1`} calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" dur={`${bt.dur}s`} begin="indefinite" fill="freeze" />
+            </g>
+            </g>
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+  <figcaption>
+    <span class="pipeline__msg"><span data-idle>Four kinds of work I automated. Each lane opens its case study.</span><span role="status" data-msg></span></span>
+    <span class="chip chip--cool">In flight</span>
+    <span class="chip chip--amber">Held for a person</span>
+    <span class="chip chip--ok">Done</span>
+    <span class="pipeline__ctl">
+      <span class="seg pipeline__lanes" role="group" aria-label="Lane">
+        {LANES.map((lane, li) => <button type="button" data-lane aria-pressed={String(li === ACTIVE)}>{lane.key}</button>)}
+      </span>
+      <button class="btn btn--small" type="button" data-bad>Send a bad record to {LANES[ACTIVE].key}</button>
+      <button class="btn btn--small" type="button" data-loop-toggle aria-pressed="false">Pause</button>
+    </span>
+  </figcaption>
+</figure>
+<style set:html={holdCss}></style>
+<script>
+  // Run only when seen and not paused by the button.
+  const fig = document.querySelector<HTMLElement>('[data-loop]');
+  const btn = fig?.querySelector<HTMLButtonElement>('[data-loop-toggle]');
+  if (fig && btn) {
+    const svg = fig.querySelector('svg')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const st = { booted: reduce, seen: false, held: false };
+    const sync = () => {
+      fig.classList.toggle('is-booted', st.booted);
+      fig.classList.toggle('is-running', st.booted && st.seen && !st.held);
+      btn.setAttribute('aria-pressed', String(st.held));
+    };
+    btn.addEventListener('click', () => { st.held = !st.held; sync(); });
+    // One lane runs at a time; the lane buttons pick it.
+    const lanes = [...svg.querySelectorAll<SVGGElement>('.pl__lanegrp')];
+    const picks = [...fig.querySelectorAll<HTMLButtonElement>('[data-lane]')];
+    const bad = fig.querySelector<HTMLButtonElement>('[data-bad]')!;
+    let cur = lanes.findIndex((l) => l.classList.contains('is-active'));
+    // The live region holds only outcomes, so lane switches don't make screen readers re-read the idle caption.
+    const idle = fig.querySelector<HTMLElement>('[data-idle]')!, msg = fig.querySelector<HTMLElement>('[data-msg]')!;
+    const say = (text: string) => { idle.hidden = !!text; if (msg.textContent !== text) msg.textContent = text; };
+    let t = 0;
+    const reset = () => { clearTimeout(t); fig.classList.remove('is-bad'); say(''); };
+    const pick = (i: number) => {
+      reset(); cur = i;
+      lanes.forEach((l, k) => l.classList.toggle('is-active', k === i));
+      picks.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      bad.textContent = `Send a bad record to ${picks[i].textContent}`;
+    };
+    picks.forEach((b, i) => b.addEventListener('click', () => pick(i)));
+    // Send a bad record: one item fails the running lane's check and stops there; the caption says what happened.
+    bad.addEventListener('click', () => {
+      const g = lanes[cur];
+      reset(); fig.classList.add('is-bad'); say(g.dataset.say!);
+      const move = g.querySelector<SVGAnimationElement>('animateTransform')!;
+      // Reduced motion: start it a full run in the past, so it shows its end state at once.
+      if (reduce) move.beginElementAt(-move.getSimpleDuration()); else move.beginElement();
+      t = setTimeout(reset, 7000);
+    });
+    // Margin below the fold: the boot starts just before the diagram scrolls in, so it is never seen half-drawn.
+    new IntersectionObserver(([e]) => {
+      st.seen = e.isIntersecting;
+      if (st.seen && !fig.classList.contains('is-seen')) { fig.classList.add('is-seen'); if (!st.booted) setTimeout(() => { st.booted = true; sync(); }, 500); }
+      sync();
+    }, { rootMargin: '0px 0px 15% 0px' }).observe(fig);
+    sync();
+  }
+</script>

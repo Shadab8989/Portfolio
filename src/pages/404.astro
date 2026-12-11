@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { profile } from '../data/site';
+// Most misses are old /work/<slug>/ links, so every case is listed here by its short name.
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Page not found, Shadab Ahmed Khan" description="This page does not exist. The case studies, resume and contact details are one click away.">
+  <section class="container notfound" aria-labelledby="nf-head">
+    <p class="reading instrument">404</p>
+    <h1 id="nf-head">This page isn’t here.</h1>
+    <p class="lead">The link may be old. Everything else is one click away.</p>
+    <ul class="more__list">
+      {work.map((w) => <li><a class="link" href={`/work/${w.id}/`}>{w.data.short}</a></li>)}
+    </ul>
+    <div class="actions">
+      <a class="btn btn--primary" href="/">Home</a>
+      <a class="btn" href={profile.resume}>Resume, PDF</a>
+      <a class="btn" href={`mailto:${profile.email}`}>Email me</a>
+    </div>
+  </section>
+</Base>

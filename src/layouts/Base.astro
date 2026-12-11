@@ -1,0 +1,152 @@
+---
+import '../styles/site.css';
+import { getCollection } from 'astro:content';
+import { profile, updated } from '../data/site';
+interface Props { title: string; description: string; progress?: boolean; packet?: boolean; type?: 'website' | 'article' }
+const { title, description, progress = false, packet = false, type = 'website' } = Astro.props;
+const site = Astro.site; // set SITE_URL at launch; canonical + absolute OG only then
+const abs = (p: string) => (site ? new URL(p, site).href : p);
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:image" content={abs('/og.png')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Shadab Ahmed Khan, backend and full-stack engineer in Mumbai" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {site && <link rel="canonical" href={abs(Astro.url.pathname)} />}
+    {site && <meta property="og:url" content={abs(Astro.url.pathname)} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/host-grotesk-latin-500-normal.woff2" />
+    <script is:inline>
+      // Theme before first paint: mode = system | light | dark.
+      (function () {
+        var r = document.documentElement, m = 'system';
+        try { m = localStorage.getItem('theme') || m; } catch (e) {}
+        var light = m === 'light' || (m === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+        r.dataset.theme = light ? 'light' : 'dark'; r.dataset.mode = m; r.classList.add('js');
+      })();
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Person', name: profile.name, jobTitle: 'Backend and full-stack engineer',
+      url: abs('/'), image: abs('/shadab-880.webp'), email: `mailto:${profile.email}`,
+      worksFor: { '@type': 'Organization', name: 'Ergode Ecommerce Pvt. Ltd.' },
+      address: { '@type': 'PostalAddress', addressLocality: 'Mumbai', addressCountry: 'IN' }, sameAs: [profile.linkedin],
+      knowsAbout: ['Python', 'FastAPI', 'PHP', 'Laravel', 'MySQL', 'Redis', 'LLM integration'],
+    })} />
+    <style is:global>html, body { overflow-x: clip; }</style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <div class="container nav__inner">
+        <a class="wordmark" href="/" aria-label="Shadab Ahmed Khan, home">Shadab Ahmed Khan</a>
+        <span class="chip chip--ok nav__status">Open to roles</span>
+        <nav class="nav__links" aria-label="Main">
+          <a class="hide-s" href="/#work">Work</a>
+          <a class="hide-s" href="/#years">Experience</a>
+          <a href="/#contact">Contact</a>
+          <a class="hide-s hide-m" href={profile.linkedin}>LinkedIn</a>
+          <button class="btn btn--small btn--ghost theme-btn hide-s" type="button" popovertarget="theme-pop" aria-label="Theme"><span class="theme-btn__dot" aria-hidden="true"></span><span class="theme-btn__txt">Theme</span></button>
+          <a class="btn btn--small" href={profile.resume}>Resume</a>
+        </nav>
+      </div>
+      {progress && <div class="progress" aria-hidden="true"></div>}
+      {packet && <span class="progress__pk" aria-hidden="true"></span>}
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="footer">
+      <div class="container">
+        <div class="grid12 footer__cols">
+          <div class="footer__brand">
+            <a class="wordmark" href="/">Shadab Ahmed Khan</a>
+            <p class="muted">Backend and full-stack engineer in Mumbai.</p>
+          </div>
+          <div class="footer__col">
+            <p class="footer__h">Case studies</p>
+            {work.map((w) => <a href={`/work/${w.id}/`}>{w.data.short}</a>)}
+          </div>
+          <div class="footer__col">
+            <p class="footer__h">Contact</p>
+            <a href={`mailto:${profile.email}`}>Email</a>
+            <a href={profile.linkedin}>LinkedIn</a>
+          </div>
+          <div class="footer__col">
+            <p class="footer__h">More</p>
+            <a href={profile.resume}>Resume, PDF</a>
+            <a href="https://play.google.com/store/apps/details?id=com.sdcomputronix.ziphrmsmobile">Zob Connect app</a>
+          </div>
+        </div>
+        <button class="btn btn--small btn--ghost footer__theme" type="button" popovertarget="theme-pop"><span class="theme-btn__dot" aria-hidden="true"></span>Theme</button>
+        <p class="footer__legal">© 2026 Shadab Ahmed Khan. Updated {updated}. Built with Astro.</p>
+      </div>
+    </footer>
+
+    <button class="totop" type="button" aria-label="Back to top" tabindex="-1">
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+        <circle class="totop__track" cx="24" cy="24" r="21" />
+        <path class="totop__arrow" d="M24 31V17M17.5 23.5 24 17l6.5 6.5" />
+      </svg>
+    </button>
+
+    <div class="theme-pop" id="theme-pop" popover role="dialog" aria-label="Theme">
+      <p class="theme-pop__h">Theme</p>
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" data-set-mode="system">System</button>
+        <button type="button" data-set-mode="light">Light</button>
+        <button type="button" data-set-mode="dark">Dark</button>
+      </div>
+    </div>
+
+    <script>
+      // Copy-to-clipboard for any [data-copy]; writes the result to the nearest [data-copy-status].
+      const copy = async (el: HTMLElement) => {
+        const status = el.closest('[data-copy-scope], dialog, body')?.querySelector('[data-copy-status]');
+        const text = el.dataset.copy! + ('copyUrl' in el.dataset ? `
+${location.origin}/` : '');
+        try { await navigator.clipboard.writeText(text); if (status) status.textContent = el.dataset.copied || 'Copied.'; }
+        catch { if (status) status.textContent = 'Copy failed. Select the address instead.'; }
+        if (status) setTimeout(() => { status.textContent = ''; }, 3000);
+      };
+      document.querySelectorAll<HTMLElement>('button[data-copy]').forEach((b) => b.addEventListener('click', () => copy(b)));
+
+      // Back to top: appears once the first screen is scrolled past (a 1-screen sentinel at the page top, so it works on long case pages too).
+      const top = document.querySelector<HTMLButtonElement>('.totop')!;
+      const mark1 = document.createElement('div');
+      mark1.setAttribute('aria-hidden', 'true');
+      mark1.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:100vh;pointer-events:none';
+      document.body.prepend(mark1);
+      new IntersectionObserver(([e]) => { const on = !e.isIntersecting; top.classList.toggle('is-shown', on); top.tabIndex = on ? 0 : -1; }).observe(mark1);
+      top.addEventListener('click', () => {
+        scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        document.querySelector<HTMLElement>('.wordmark')?.focus({ preventScroll: true });
+      });
+
+      // Theme picker: store the choice (if storage is allowed), re-apply, keep "system" following the OS.
+      const root = document.documentElement;
+      const mq = matchMedia('(prefers-color-scheme: light)');
+      let mode = root.dataset.mode || 'system';
+      const applyTheme = () => {
+        root.dataset.theme = mode === 'light' || (mode === 'system' && mq.matches) ? 'light' : 'dark';
+        root.dataset.mode = mode;
+        document.querySelectorAll<HTMLElement>('[data-set-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setMode === mode)));
+      };
+      document.querySelectorAll<HTMLElement>('[data-set-mode]').forEach((b) => b.addEventListener('click', () => {
+        mode = b.dataset.setMode!;
+        try { localStorage.setItem('theme', mode); } catch {}
+        applyTheme();
+      }));
+      mq.addEventListener('change', applyTheme);
+      applyTheme();
+    </script>
+  </body>
+</html>
