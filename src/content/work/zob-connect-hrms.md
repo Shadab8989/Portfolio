@@ -24,7 +24,7 @@ card:
   nums: [["~200", "API endpoints"], ["10", "languages"]]
 tldr:
   - ["Built", "Worked as a freelance full-stack developer on the web admin, the phone app and the API."]
-  - ["Result", "Live on Google Play, with ~200 API endpoints and 10 languages."]
+  - ["Result", "Live on Google Play for a company with 2K+ employees, with ~200 API endpoints and 10 languages."]
 usedBy: "HR teams and their staff"
 ---
 

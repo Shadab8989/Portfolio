@@ -15,7 +15,7 @@ metrics:
   - { value: "1", label: "place that changes payment state" }
 tldr:
   - ["Built", "The payments backend: orders, capture, webhooks and refunds."]
-  - ["Result", "Retries and repeated PayPal messages cannot charge or refund twice. 15 feature tests."]
+  - ["Result", "Handles $10K+ a month. Retries and repeated PayPal messages cannot charge or refund twice. 15 feature tests."]
   - ["Limit", "The tests live in a local suite, not yet in the shared repository."]
 constraint: "PayPal messages can arrive twice, early or out of order"
 ---

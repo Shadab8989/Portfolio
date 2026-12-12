@@ -15,6 +15,7 @@ metrics:
   - { value: "~15K", label: "customs documents processed" }
   - { value: "2.1K+", label: "invoices generated" }
   - { value: "4K+", label: "GST invoices parsed into Zoho India" }
+  - { value: "100K+", label: "vendor invoices collected from Gmail" }
   - { value: "OCR", label: "fallback for scanned PDFs" }
 diagram: [Email + attachments, Text or OCR?, Parse + validate, Store per shipment (S3), Generate invoice, Finance export]
 card:
@@ -24,7 +25,7 @@ card:
   nums: [["~15K", "documents"], ["2.1K+", "invoices made"]]
 tldr:
   - ["Built", "Three pipelines: customs forms, GST purchase invoices, and invoice collection from Gmail to S3."]
-  - ["Result", "~15K customs documents became data; 2.1K+ invoices generated; 4K+ GST invoices parsed."]
+  - ["Result", "~15K customs documents became data; 2.1K+ invoices generated; 4K+ GST invoices parsed; 100K+ vendor invoices collected from Gmail."]
   - ["Limit", "815 Amazon India invoices failed to parse and still need a look."]
 usedBy: "Finance"
 constraint: "Scanned PDFs and several form layouts"
@@ -56,9 +57,10 @@ Each product also gets its tax category code (HS code) from an LLM, GPT-4o mini 
 - **Book.** A GST-registered seller gets a GST bill. An unregistered seller gets an invoice with no GST (Bill of Supply).
 
 ### Invoice collection (Gmail to S3)
-- Invoices arriving in set Gmail accounts are collected automatically.
+- Vendors email purchase invoices to set Gmail accounts. They are collected automatically through the Gmail API.
 - Key details are read from the attachments.
 - Files are stored on S3 under a clear naming scheme, so finance can find any invoice without searching inboxes.
+- Over 100K invoices have been handled so far.
 
 ## Decisions and trade-offs
 I chose to show missing data rather than guess it.
