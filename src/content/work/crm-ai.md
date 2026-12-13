@@ -15,7 +15,7 @@ metrics:
   - { value: "~4M", label: "customer emails processed" }
   - { value: "~789K", label: "conversation threads" }
   - { value: "150+", label: "users" }
-  - { value: "10 to 15%", label: "less manual work" }
+  - { value: "10–15%", label: "less manual work" }
 diagram: [Gmail inboxes, Noise filters, Order-aware threading, SLA timers, AI draft + translate, Send queue (60 s undo)]
 card:
   title: "Support email, sorted with AI"

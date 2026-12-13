@@ -16,13 +16,12 @@ metrics:
   - { value: "2.1K+", label: "invoices generated" }
   - { value: "4K+", label: "GST invoices parsed into Zoho India" }
   - { value: "100K+", label: "vendor invoices collected from Gmail" }
-  - { value: "OCR", label: "fallback for scanned PDFs" }
 diagram: [Email + attachments, Text or OCR?, Parse + validate, Store per shipment (S3), Generate invoice, Finance export]
 card:
   title: "Customs papers read automatically"
   before: "Stuck in emailed PDFs"
   after: "Read automatically, scans too"
-  nums: [["~15K", "documents"], ["2.1K+", "invoices made"]]
+  nums: [["~15K", "documents"], ["100K+", "vendor invoices filed"]]
 tldr:
   - ["Built", "Three pipelines: customs forms, GST purchase invoices, and invoice collection from Gmail to S3."]
   - ["Result", "~15K customs documents became data; 2.1K+ invoices generated; 4K+ GST invoices parsed; 100K+ vendor invoices collected from Gmail."]

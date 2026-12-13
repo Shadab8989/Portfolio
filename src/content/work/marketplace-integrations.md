@@ -5,14 +5,14 @@ featured: false
 order: 5
 role: Primary developer on the integrations
 when: Sep 2024 to Nov 2025
-stat: "13K+ listing jobs"
+stat: "13.4K+ listing jobs"
 flow: [Upload, Queue, List, Poll, Update]
 outcome: Ten countries, one update.
 plain: "The company sells on many marketplaces, and every listing needs the right price and stock. I automated listing and price updates for OnBuy across 10 countries, product sourcing from Walmart, and a partner's warehouse link. Updates that used to wait on manual file uploads now go out through the marketplace's own system."
 summary: "Listing, price and stock automation across OnBuy's 10 countries and Walmart sourcing. Plus a B2B integration (inventory, orders, invoices, webhooks) spanning four internal apps."
 stack: [PHP, MySQL, OnBuy API, Walmart API, Increff API, Webhooks]
 metrics:
-  - { value: "13K+", label: "OnBuy listing jobs" }
+  - { value: "13.4K+", label: "OnBuy listing jobs" }
   - { value: "25K+", label: "B2B orders processed" }
   - { value: "~100%", label: "sales lift in Europe (per manager)" }
   - { value: "~10", label: "headcount of manual work saved" }
@@ -20,7 +20,7 @@ card:
   title: "Listings synced across 10 countries"
   before: "File uploads, manual listing"
   after: "Direct API updates"
-  nums: [["13K+", "listing jobs"], ["25K+", "B2B orders"]]
+  nums: [["13.4K+", "listing jobs"], ["25K+", "B2B orders"]]
 tldr:
   - ["Built", "OnBuy listing and pricing, Walmart sourcing, and a B2B warehouse link."]
   - ["Result", "13.4K+ OnBuy listing jobs and 25K+ B2B orders processed."]

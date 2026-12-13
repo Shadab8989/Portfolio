@@ -13,7 +13,7 @@ summary: 'When a product dies on Amazon, it has to disappear from every marketpl
 stack: [PHP, MySQL, Amazon SP-API, eBay API, Walmart API, OnBuy API, MercadoLibre API, Jenkins]
 metrics:
   - { value: "71+", label: "accounts fully automated" }
-  - { value: "59 to 71 h", label: "working hours saved a month (company estimate)" }
+  - { value: "59–71 h", label: "working hours saved a month (company estimate)" }
   - { value: "5", label: "marketplaces + websites covered" }
   - { value: "Award", label: "company-wide Ownership award, Nov 2026" }
 diagram: [Dead product flagged, Safety check (other supplier?), Deactivate internally, Delete per marketplace, Retry per account, Summary mail + CSV]

@@ -109,15 +109,17 @@ const also = all.filter((w) => !w.data.card);
           ))}
         </ol>
         <h3 class="awards__h">Awards</h3>
-        <ul class="awards">
-          {awards.slice(0, 1).map((a) => <li><b>{a.name}</b><span>{a.what}</span></li>)}
-        </ul>
-        <details class="awards__more" open>
-          <summary>{awards.length - 1} more awards</summary>
+        <div>
           <ul class="awards">
-            {awards.slice(1).map((a) => <li><b>{a.name}</b><span>{a.what}</span></li>)}
+            {awards.slice(0, 1).map((a) => <li><b>{a.name}</b><span>{a.what}</span></li>)}
           </ul>
-        </details>
+          <details class="awards__more" open>
+            <summary>{awards.length - 1} more awards</summary>
+            <ul class="awards">
+              {awards.slice(1).map((a) => <li><b>{a.name}</b><span>{a.what}</span></li>)}
+            </ul>
+          </details>
+        </div>
       </div>
     </div>
   </section>

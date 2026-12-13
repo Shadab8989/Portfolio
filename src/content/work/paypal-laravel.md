@@ -11,6 +11,7 @@ plain: "A business-to-business shop needed to take PayPal payments and give refu
 summary: "PayPal Orders v2 payments and refunds for a B2B bulk-buying app. It is designed so that retries, duplicate PayPal messages and unknown outcomes cannot charge or refund twice."
 stack: [PHP 8.3, Laravel, PayPal Orders v2, Webhooks, PHPUnit]
 metrics:
+  - { value: "$10K+", label: "handled a month" }
   - { value: "15", label: "feature tests written (local suite)" }
   - { value: "1", label: "place that changes payment state" }
 tldr:

@@ -16,6 +16,7 @@ link: https://play.google.com/store/apps/details?id=com.sdcomputronix.ziphrmsmob
 metrics:
   - { value: "~200", label: "API endpoints" }
   - { value: "10", label: "languages (English + 9 Indian)" }
+  - { value: "2K+", label: "employees at the company it was built for" }
   - { value: "Live", label: "on Google Play" }
 card:
   title: "HR app for phones and web"
